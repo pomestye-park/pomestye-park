@@ -67,3 +67,8 @@ body.privacy-page{margin:0;min-height:100vh;height:auto;overflow:visible;backgro
 .cookie-actions button[data-choice="required"],.cookie-actions button[data-choice="required"]:hover{order:-1;flex:0 0 auto;min-height:36px;padding:4px 3px;background:none;border:0;box-shadow:none;color:#171717;text-decoration:underline;text-underline-offset:3px;font-size:12px}
 .cookie-actions button[data-choice="all"]{flex:0 0 125px;min-height:36px;padding:7px 12px;font-size:12px}
 @media(max-width:600px){.cookie-notice{width:min(350px,calc(100% - 20px));padding:12px 14px;gap:8px}}
+
+/* Compact lower-left cookie notice, original white/black palette. */
+.cookie-notice{left:max(10px,env(safe-area-inset-left));right:auto;transform:none;bottom:max(10px,env(safe-area-inset-bottom));width:min(320px,calc(100% - 20px));padding:10px 12px;gap:5px;border-radius:15px}
+.cookie-copy p{margin:0 0 2px!important;line-height:1.4;font-size:12px}
+.cookie-actions button[data-choice="all"]{flex:0 0 108px;min-height:32px;padding:5px 10px}.cookie-actions button[data-choice="required"],.cookie-actions button[data-choice="required"]:hover{min-height:32px;padding:3px}
