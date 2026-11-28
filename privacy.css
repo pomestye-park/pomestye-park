@@ -72,3 +72,8 @@ body.privacy-page{margin:0;min-height:100vh;height:auto;overflow:visible;backgro
 .cookie-notice{left:max(10px,env(safe-area-inset-left));right:auto;transform:none;bottom:max(10px,env(safe-area-inset-bottom));width:min(320px,calc(100% - 20px));padding:10px 12px;gap:5px;border-radius:15px}
 .cookie-copy p{margin:0 0 2px!important;line-height:1.4;font-size:12px}
 .cookie-actions button[data-choice="all"]{flex:0 0 108px;min-height:32px;padding:5px 10px}.cookie-actions button[data-choice="required"],.cookie-actions button[data-choice="required"]:hover{min-height:32px;padding:3px}
+
+/* Match banquet landing cookie notice dimensions, retaining the white/black palette. */
+.cookie-notice{box-sizing:border-box;width:min(320px,calc(100% - 20px));padding:10px 12px;border-radius:14px;font-size:12px;line-height:1.4;text-transform:none;gap:0}
+.cookie-notice .cookie-copy p{margin:0 0 5px!important;font-size:12px;line-height:1.4;text-transform:none}.cookie-notice .cookie-copy a{font-size:inherit;line-height:inherit;text-transform:none;text-decoration:underline}
+.cookie-notice .cookie-actions{gap:8px;align-items:center;justify-content:space-between}.cookie-notice .cookie-actions button[data-choice="all"]{flex:0 0 108px;min-height:32px;padding:5px 10px;font-size:12px;text-transform:none}.cookie-notice .cookie-actions button[data-choice="required"],.cookie-notice .cookie-actions button[data-choice="required"]:hover{min-height:32px;padding:3px;font-size:12px;text-transform:none}
