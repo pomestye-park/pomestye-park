@@ -35,7 +35,7 @@
       for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r)return;}
       k=e.createElement(t);a=e.getElementsByTagName(t)[0];k.async=1;k.src=r;a.parentNode.insertBefore(k,a);
     })(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=114074537','ym');
-    ym(114074537,'init',{ssr:true,webvisor:true,clickmap:true,referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true});
+    ym(114074537,'init',{ssr:true,webvisor:true,clickmap:true,referrer:document.referrer ? new URL(document.referrer).origin : '',url:location.origin + location.pathname,accurateTrackBounce:true,trackLinks:true});
   }
   function mapState() {
     analyticsState();
