@@ -20,9 +20,11 @@ f.addEventListener('submit',async e=>{
  if(!['telegram','whatsapp','phone'].includes(body.contact_method)){status.textContent='Выберите удобный способ связи.';return}
  if(!body.name||!body.consent){status.textContent='Проверьте имя и согласие на обработку данных.';return}
  busy=true;fields.disabled=true;sync();status.textContent='Отправляем заявку…';
- try{const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',body:JSON.stringify(body)});const d=await r.json();if(!r.ok||d.ok!==true)throw Error(d.error||'Не удалось отправить заявку.');f.reset();clientId=crypto.randomUUID();status.textContent='Заявка отправлена. Ожидайте связи с администратором.'}
- catch(err){status.textContent=err.message==='Failed to fetch'?'Не удалось связаться с сервером. Попробуйте ещё раз или позвоните в ресторан.':(err.message||'Не удалось отправить заявку. Попробуйте ещё раз.')}
- finally{busy=false;fields.disabled=false;reset()}
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),25000);
+ try{const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',signal:controller.signal,body:JSON.stringify(body)});const d=await r.json();if(!r.ok||d.ok!==true)throw Error(d.error||'Не удалось отправить заявку.');f.reset();clientId=crypto.randomUUID();status.textContent='Заявка отправлена. Ожидайте связи с администратором.'}
+ catch(err){status.textContent=err.name==='AbortError'?'Ответ задержался. Повторите отправку этой же заявки или позвоните в ресторан.':err.message==='Failed to fetch'?'Не удалось связаться с сервером. Попробуйте ещё раз или позвоните в ресторан.':(err.message||'Не удалось отправить заявку. Попробуйте ещё раз.')}
+ finally{clearTimeout(timeout);busy=false;fields.disabled=false;reset()}
 });
 setTimeout(()=>{if(widget===null){status.dataset.challengeError='1';status.textContent='Не удалось загрузить проверку безопасности. Позвоните в ресторан.'}},12000);
 })();
