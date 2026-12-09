@@ -19,7 +19,7 @@
   banner.setAttribute('role', 'region');
   banner.setAttribute('aria-label', 'Настройки cookies');
   banner.hidden = true;
-  banner.innerHTML = '<div class="cookie-copy"><p>Мы используем cookies и Яндекс Метрику для анализа посещений сайта.<br><a href="privacy.html">Политика конфиденциальности</a><br><a href="consent.html">Согласие на обработку данных</a></p></div><div class="cookie-actions"><button type="button" data-choice="required">Отклонить</button><button type="button" data-choice="all">Принять</button></div>';
+  banner.innerHTML = '<div class="cookie-copy"><p>Мы используем cookies и Яндекс Метрику для анализа посещений сайта.<br><a href="/privacy.html">Политика конфиденциальности</a><br><a href="/consent.html">Согласие на обработку данных</a></p></div><div class="cookie-actions"><button type="button" data-choice="required">Отклонить</button><button type="button" data-choice="all">Принять</button></div>';
   document.body.append(banner);
   let analyticsStarted = false;
   function analyticsState() {
