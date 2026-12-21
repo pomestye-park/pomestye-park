@@ -129,7 +129,7 @@ function lemonSlice(photo){
 }
 
 const fullIds=[8,17,18,19,22,32,75];
-const partialIds=[9,11,15,20,23,29,30,52];
+const partialIds=[9,11,20,23,29,30,52];
 const livingIds=[25,26,27,33,34,35,37,39,40,41,48,49,64,65,66,76];
 const filmIds=[...fullIds,...partialIds];
 const isLive=d=>livingIds.includes(d.id);
@@ -146,7 +146,6 @@ const buffer=(w,h)=>{const a=document.createElement('canvas');a.width=w;a.height
 const choreography={
  8:[[0,48,42,138,50,59,114,70],[1,48,47,181,64,143,183,76],[2,50,53,204,85,231,191,85]],
  9:[[0,55,39,91,75,77,145,98],[1,23,60,78,79,179,128,100]],
- 15:[[1,49,45,57,51,70,91,73],[0,49,53,124,44,170,174,55]],
  17:[[0,47,43,78,42,31,86,42],[1,32,46,99,44,80,164,45],[2,45,64,83,36,123,88,40],[3,63,51,69,62,178,78,62],[4,47,50,166,88,245,143,60]],
  18:[[0,49,40,94,46,31,89,42],[1,48,68,135,60,86,129,60],[2,71,48,47,42,142,88,36],[3,37,24,94,72,194,81,56],[4,50,47,157,86,253,140,51]],
  19:[[0,47,43,142,82,57,155,89],[1,41,51,89,41,136,111,53],[2,50,59,162,69,216,141,81]],
@@ -167,7 +166,7 @@ const scenes={
  41:[.46,.46,69,.09],48:[.46,.45,91,.15],49:[.49,.50,75,.11],
  64:[.43,.47,0,.06],65:[.45,.53,0,.08],66:[.55,.53,0,.09],76:[.52,.46,0,.08]
 };
-const filmSteam={15:67,29:73,30:68,32:76,52:66};
+const filmSteam={29:73,30:68,32:76,52:66};
 const pours={
  64:[0,269,125,255,214,178,248,32],
  65:[1,262,174,265,275,211,305,28],
@@ -480,7 +479,8 @@ const title=(t,sub='')=>'<div class="split"><h2>'+t+'</h2><span class="count">'+
 root.style.setProperty('--mark','url("'+src.logo+'")');
 const initial=()=>({tab:0,group:-1,part:0,search:'',mode:'menu',id:-1,limit:10});
 const ordered=menu.filter(d=>!d.archived).sort((a,b)=>a.order-b.order);
-const special=[...popular.map(i=>menu[i]),...ordered.filter(d=>d.photo&&!popular.includes(d.id))];
+const stillPhotos=new Set([7,10,12,13,14,15,16,24,28,31,36,56]);
+const special=[...popular.map(i=>menu[i]),...ordered.filter(d=>d.photo&&!stillPhotos.has(d.id)&&!popular.includes(d.id))];
 const clean=x=>x.toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/g,' ').replace(/стейк[а-я]*/g,'стейк').replace(/кревет[а-я]*/g,'кревет').replace(/лосос[а-я]*/g,'лосос').replace(/кури[а-я]*/g,'кури').replace(/цыплен[а-я]*/g,'кури').replace(/гриб[а-я]*/g,'гриб').replace(/рыб[а-я]*/g,'рыб').replace(/руккол/g,'рукол').replace(/цу[к]+ини/g,'цукини').replace(/помидор[а-я]*/g,'томат').replace(/томат[а-я]*/g,'томат').trim();
 const aliases={26:'уха поместье',29:'стейк лосося рыба',28:'рыба',39:'стейк миньон',40:'рибай',41:'каре ягненка ягнятина',49:'лосось аль сальмоне',52:'рукола морепродукты'};
 const searchIndex=menu.map(d=>clean([d.name,d.note,d.printed,d.part,names[d.g],d.ru,d.alias,d.mass,d.card===2?'вино винная карта':d.card===1?'барная карта напитки':'',names[d.g]==='Свежевыжатые соки'?'фреш':'',aliases[d.id],d.layers?.map(r=>r[1]).join(' ')].join(' ')));
@@ -594,14 +594,13 @@ function wire(d,preview){
  events.forEach(([ev,fn])=>window.addEventListener(ev,fn,{passive:true}));
  dispose=()=>{alive=false;stopIntro();events.forEach(([ev,fn])=>window.removeEventListener(ev,fn));cancelAnimationFrame(frame);cancelAnimationFrame(flight);paint=null};
 }
-const stillPhotos=new Set([7,10,12,13,14,16,24,28,31,36,56]);
-const stillSrc=(id,thumb=false)=>'assets/'+(thumb?'thumb-':'')+'photo-'+id+'.webp';
+const stillSrc=(id,thumb=false)=>menu[id].photo?src[thumb?'t'+id:menu[id].photo]:'assets/'+(thumb?'thumb-':'')+'photo-'+id+'.webp';
 function row(d,cart=false,waiter=false){
  if(d.id===126)return '<p class="hint extra">'+d.name+' · '+d.mass+' · '+money(d.cost)+'</p>';
  const count=bag[d.id]||0;
  const meta=[measure(d),d.card?names[d.g]:'',d.card&&d.part?d.part:'',d.noDiscount?'Без скидок':'',d.g===12?'Детское меню':d.g===0?'до 14:00':!d.card&&d.part&&s.search&&!cart?d.part:'',!cart?d.note:''].filter(Boolean).join(' · ');
  const name=(waiter?count+' × ':'')+(cart&&d.part&&d.g===8&&d.part!=='Стейки'?d.part+' · ':'')+d.name+'<small>'+meta+(cart?' · '+cost(d,count):'')+'</small>';
- const head=d.photo&&!cart?btn('dish','<span class="thumb"><img loading="lazy" src="'+src['t'+d.id]+'" alt="">'+(isLive(d)?icon('M4 10V4h6 M14 4h6v6 M20 14v6h-6 M10 20H4v-6'):stack)+'</span><span>'+name+'</span>',d.id,'name open'):stillPhotos.has(d.id)&&!cart?btn('dish','<span class="thumb"><img loading="lazy" src="'+stillSrc(d.id,true)+'" alt=""></span><span>'+name+'</span>',d.id,'name open'):'<span class="name">'+name+'</span>';
+ const head=d.photo&&!cart&&!stillPhotos.has(d.id)?btn('dish','<span class="thumb"><img loading="lazy" src="'+src['t'+d.id]+'" alt="">'+(isLive(d)?icon('M4 10V4h6 M14 4h6v6 M20 14v6h-6 M10 20H4v-6'):stack)+'</span><span>'+name+'</span>',d.id,'name open'):stillPhotos.has(d.id)&&!cart?btn('dish','<span class="thumb"><img loading="lazy" src="'+stillSrc(d.id,true)+'" alt=""></span><span>'+name+'</span>',d.id,'name open'):'<span class="name">'+name+'</span>';
  const ops=waiter?'':cart?'<div class="qty">'+btn('minus','−',d.id,'touch','aria-label="Убрать одну порцию — '+d.name+'"')+'<span>'+count+'</span>'+btn('plus','+',d.id,'touch','aria-label="Добавить порцию — '+d.name+'"')+'</div>':'<div class="price">'+cost(d)+'</div>'+btn(count?'bag':'plus',count?'✓ '+count:'+',d.id,'touch'+(count?' on':''),'aria-label="'+(count?'В выборе — ':'Добавить — ')+d.name+'"');
  return '<div class="line">'+head+ops+'</div>'
 }
