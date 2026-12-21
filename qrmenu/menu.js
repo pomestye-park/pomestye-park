@@ -649,7 +649,7 @@ function detail(d){
  const alt=d.layers?d.layers.map((v,i)=>i?v[1].toLowerCase():v[1]).join(', '):d.note;
  return '<div class="dishTop">'+back('К меню')+'<button type="button" class="actual" aria-haspopup="dialog">Фото подачи</button><dialog class="serving"><img alt="'+d.name+'"><button type="button">Закрыть</button></dialog><div class="steps">'+btn('prev',arrow,'','before','aria-label="Предыдущее блюдо"')+'<span>'+(special.indexOf(d)+1)+' / '+special.length+'</span>'+btn('next',arrow,'','','aria-label="Следующее блюдо"')+'</div></div>'+
  '<button type="button" class="pic '+(filmIds.includes(d.id)&&d.id!==11?'cinema':'living')+'" aria-label="'+sceneAction(d,false)+'"><img class="fallback" alt="'+d.name+'" src="'+src[d.photo]+'"><canvas hidden role="img" aria-label="'+alt+'"></canvas></button>'+
- '<div class="solo"><div class="strip"><i></i></div><div class="meters"><span>'+(d.part||names[d.g])+' · '+measure(d)+'</span><span class="cue">Листайте вниз</span></div>'+title(d.name)+'<p class="hint">'+(d.note||(d.name.length>43?'':alt))+(d.noDiscount?' · Без скидок':'')+'</p></div>'+
+ '<div class="solo"><div class="strip"><i></i></div><div class="meters"><span>'+(d.part||names[d.g])+'</span><span class="cue">Листайте вниз</span></div><div class="dishSummary"><h2>'+d.name+'</h2><p class="dishFacts"><strong>'+cost(d)+'</strong><span>'+measure(d)+'</span></p></div><p class="hint">'+(d.note||(d.name.length>43?'':alt))+(d.noDiscount?' · Без скидок':'')+'</p></div>'+
  '<button class="reveal" type="button" aria-expanded="false">'+(isLive(d)?icon('M4 10V4h6 M14 4h6v6 M20 14v6h-6 M10 20H4v-6'):stack)+'<span>'+sceneAction(d,false)+'</span>'+arrow+'</button>'
 }
 function render(y=0,preview=false){
@@ -658,8 +658,9 @@ function render(y=0,preview=false){
  document.body.classList.toggle('viewing',dish);
  const landing=normal&&!s.search.trim()&&s.group<0&&s.tab===0;
  root.classList.toggle('landing',landing);
+ const bagButton=q('.dock .bag');bagButton.classList.toggle('has-choice',num>0);
  const b=q('.bag b');b.textContent=num;b.hidden=!num;
- q('.bag small').textContent=num?sum:'';
+ q('.bag small').textContent=num?' · '+sum:'';
  q('.dock').hidden=dish||wait;
  q('.maps').hidden=!normal;
  root.querySelectorAll('.maps button').forEach(b=>b.setAttribute('aria-pressed',String(!s.search&&Number(b.dataset.id)===s.tab)));
@@ -671,7 +672,7 @@ function render(y=0,preview=false){
  if(normal){
   html=s.search.trim()||s.group>=0?list():home();
  }else if(dish){
-  const d=menu[s.id];html=detail(d);action=btn('add','<span>'+(bag[d.id]?'Ещё одну порцию':'В мой выбор')+'</span><span>'+cost(d)+'</span>',d.id,'foot');
+  const d=menu[s.id];html=detail(d);action=btn('add','<span>'+(bag[d.id]?'Ещё одну порцию':'В мой выбор')+'</span>',d.id,'foot dishAdd');
  }else{
   html=back(wait?'Изменить выбор':'Вернуться в меню')+title(wait?'Для официанта':'Мой выбор',num?num+' шт.':'');
   if(!num)html+='<p class="empty">Пока ничего не выбрано. Нажмите «+» рядом с блюдом, чтобы добавить его сюда.</p>';

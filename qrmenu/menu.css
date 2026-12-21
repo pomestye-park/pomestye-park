@@ -392,3 +392,28 @@ body:not(.viewing) #pp-flow footer:not([hidden]){position:static;background:none
 #pp-flow .feature .shade{background:linear-gradient(to top,#19120e 0%,#19120ef7 13%,#19120eb0 23%,#19120e00 41%)}
 #pp-flow .tagline{letter-spacing:.13em;background:#1a110b9e}
 #pp-flow .pic canvas{object-fit:fill}
+
+/* Dish details and the guest's selection */
+#pp-flow .dishSummary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin:5px 0 0}
+#pp-flow .solo .dishSummary h2{flex:1 1 11rem;min-width:0;margin:0;line-height:1.13;text-wrap:pretty}
+#pp-flow .dishFacts{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 9px;margin:0;color:#d9bd97;font-size:clamp(12px,3.3cqw,14px);line-height:1.25;font-variant-numeric:tabular-nums}
+#pp-flow .dishFacts strong{color:var(--ivory);font-size:clamp(16px,4.6cqw,20px);font-weight:650;white-space:nowrap}
+#pp-flow .dishFacts span{white-space:normal}
+#pp-flow .solo .strip{margin-bottom:6px}
+#pp-flow .solo .hint{margin-top:5px;margin-bottom:6px}
+#pp-flow .reveal{justify-content:center;gap:8px;min-height:44px;padding:0 10px;border-color:transparent;background:transparent;color:#dec29b;font-size:clamp(12px,3.2cqw,14px);font-weight:400}
+#pp-flow .reveal:hover{background:#e5b58012}
+#pp-flow .reveal svg{width:15px;height:15px}
+#pp-flow .foot.dishAdd{justify-content:center;text-align:center}
+#pp-flow .dock .bag:not(.has-choice){flex-direction:column;gap:3px;border-color:transparent;background:none;color:#dac8b5;font-size:inherit;font-weight:400}
+#pp-flow .dock .bag:not(.has-choice)[aria-pressed=true],#pp-flow .dock .bag:not(.has-choice):hover{background:none;color:#ffdcaa}
+#pp-flow .dock .bag.has-choice{gap:4px;padding:0 6px}
+#pp-flow .dock .bag.has-choice>span{min-width:0;white-space:normal;text-align:center}
+#pp-flow .dock .bag.has-choice small:not(:empty){display:inline;margin:0;white-space:nowrap;font-size:inherit}
+@container(max-width:440px){
+ #pp-flow .dock .bag.has-choice>svg{display:none}
+}
+@media(max-height:680px){
+ #pp-flow .dishSummary{margin-top:3px;column-gap:8px}
+ #pp-flow .solo .hint{line-height:1.2}
+}
