@@ -323,6 +323,11 @@ const popular=[32,29,40,39,49,26,25,41,52];
 const slidePhoto=d=>d.photo;
 const slideName=d=>d.id===26?'Уха «Поместье»':d.name;
 const slideMeta=d=>d.by?money(d.by)+' за 100 гр · от '+d.mass:d.mass+' · '+cost(d);
+// Keep the ingredient caption readable even when animation is disabled.
+const slideParts=d=>d.layers
+ ? [...new Set(d.layers.map(([,label])=>label))].join(' · ')
+ : (d.note||'').replaceAll(', ',' · ');
+
 let currentSlide=0,paused=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function slideMarkup(){
  const d=menu[popular[currentSlide]];
@@ -330,7 +335,7 @@ function slideMarkup(){
  return '<section class="feature" aria-roledescription="карусель" aria-label="Популярные блюда">'+
  '<img class="cover active" alt="" fetchpriority="high" src="'+src[slidePhoto(d)]+'"><img class="cover" alt="">'+
  '<canvas aria-hidden="true"></canvas><div class="shade"></div><div class="tagline">Популярные блюда</div>'+
- btn('dish','<span><strong>'+slideName(d)+'</strong><small>'+slideMeta(d)+'</small></span><i>'+icon('M5 19 19 5M6 5h13v13')+'</i>',d.id,'peek')+
+ btn('dish','<span><strong>'+slideName(d)+'</strong><small>'+slideMeta(d)+'</small><span class="slideParts">'+slideParts(d)+'</span></span><i>'+icon('M5 19 19 5M6 5h13v13')+'</i>',d.id,'peek')+
  '<div class="player">'+dots+'</div></section>';
 }
 async function featuredParts(d){
@@ -419,6 +424,7 @@ function startSlider(){
     if(!live||n!==stamp)return;
     currentSlide=index;peek.dataset.id=d.id;
     peek.querySelector('strong').textContent=slideName(d);peek.querySelector('small').textContent=slideMeta(d);
+    peek.querySelector('.slideParts').textContent=slideParts(d);
     for(const im of photos)im.classList.toggle('active',im===next);
    }catch{if(n!==stamp||!live)return;wanted=index}
   }
