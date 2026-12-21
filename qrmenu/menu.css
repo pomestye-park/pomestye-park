@@ -86,8 +86,7 @@ button{cursor:pointer}
 #pp-flow .heroes small{margin-top:auto;padding:0 12px 12px}
 #pp-flow .shot{position:relative;width:100%;overflow:hidden}
 #pp-flow .shot svg,#pp-flow .thumb svg{position:absolute;bottom:6px;right:6px;color:#ffe4ba;background:#1a110cbd;padding:5px;width:29px;height:29px;border-radius:50%}
-#pp-flow .heroes img{aspect-ratio:1.47;transition:transform .28s}
-#pp-flow .heroes button:hover img{transform:scale(1.045)}
+#pp-flow .heroes img{aspect-ratio:1.47}
 #pp-flow .heroes button:hover strong{color:var(--gold)}
 #pp-flow .album{margin-top:14px}
 #pp-flow .line{min-height:74px;padding:13px 0}
@@ -236,7 +235,7 @@ body:not(.viewing) #pp-flow .content{flex:1;padding-bottom:14px}
  touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none
 }
 #pp-flow .feature .cover,#pp-flow .feature .shade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-#pp-flow .feature .cover{opacity:0;transition:opacity .48s ease;object-position:50% 56%}
+#pp-flow .feature .cover{opacity:0;transition:opacity .48s ease;object-position:center}
 #pp-flow .feature .cover.active{opacity:1}
 #pp-flow .feature .shade{background:linear-gradient(180deg,#20150e63,transparent 30%,transparent 42%,#160e0852 56%,#19120ee8 81%,#19120e 99%)}
 

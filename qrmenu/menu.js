@@ -3,7 +3,7 @@
 // Image-space rig. Coordinates of the stage never change as food rises.
 
 async function film(d){
- const id=d.id,b=id===32;
+ const id=d.id,b=id===32,heat=filmSteam[id],grain=heat?dotTexture():null;
  const [photo,parts,pad,room,bun]=await Promise.all([
   load(d.photo),b?load('levitate'):d.layers?standardParts(d):featuredParts(d),
   load('stage'+id),load('dining'),b?load('bun'):null
@@ -57,6 +57,10 @@ async function film(d){
   if(hero){fade(F-35,36,'#19120e00','#19120e');c.fillStyle='#19120e';c.fillRect(0,F,390,H-F)}
   else{fade(0,31,'#160f0c','#160f0c00');fade(H-25,26,'#160f0c00','#160f0c')}
   if(!lift){c.restore();return}
+  if(grain){
+   c.save();c.translate(b?150:195,top+ph*.57);
+   vapour(c,grain,heat,smooth(t),.84*u);c.restore();
+  }
   const poses=rig.map(({start:[x,y,w,h],end},i)=>{
    const [tx,ty,tw,th,r]=hero&&!b?showcase[id][i]:end;
    const move=smooth((p-.021*i)/.86),arc=Math.sin(move*Math.PI);
@@ -130,7 +134,7 @@ const livingIds=[25,26,27,33,34,35,37,39,40,41,48,49,64,65,66,76];
 const filmIds=[...fullIds,...partialIds];
 const isLive=d=>livingIds.includes(d.id);
 function sceneAction(d,open){
- if(isLive(d))return open?'К общему плану':'Рассмотреть ближе';
+ if(isLive(d))return open?'Остановить анимацию':'Показать анимацию';
  if(d.id===11)return open?'Скрыть подсказки':'Что на тарелке';
  if(partialIds.includes(d.id))return open?'Вернуть на место':'Показать ингредиенты';
  return open?'Собрать блюдо':'Разобрать на ингредиенты';
@@ -155,14 +159,15 @@ const choreography={
  75:[[0,63,39,104,51,32,99,46],[1,63,40,75,57,90,93,65],[2,41,56,97,96,162,102,73],[3,48,54,147,86,241,142,70]]
 };
 
-// Focus point, magnification, lateral tracking, steam height, specular sweep.
-const cameras={
- 25:[.36,.34,1.43,0,94,.08],26:[.34,.33,1.42,.02,92,.10],27:[.42,.47,1.41,-.03,89,.09],
- 33:[.50,.50,1.62,.02,0,.06],34:[.48,.57,1.45,-.04,0,.19],35:[.47,.40,1.75,.035,74,.11],
- 37:[.57,.48,1.38,.05,0,.19],39:[.46,.46,1.78,-.03,72,.12],40:[.54,.42,1.5,.04,104,.19],
- 41:[.46,.46,1.48,.13,0,.09],48:[.46,.45,1.4,-.04,91,.15],49:[.49,.50,1.56,.09,75,.11],
- 64:[.43,.47,1.62,0,0,.06],65:[.45,.53,1.65,0,0,.08],66:[.55,.53,1.54,0,0,.09],76:[.52,.46,1.54,0,0,.08]
+// Anchors for steam and light on a still photo.
+const scenes={
+ 25:[.36,.34,94,.08],26:[.34,.33,92,.10],27:[.42,.47,89,.09],
+ 33:[.50,.50,64,.06],34:[.48,.57,68,.19],35:[.47,.40,74,.11],
+ 37:[.57,.48,66,.19],39:[.46,.46,72,.12],40:[.54,.42,104,.19],
+ 41:[.46,.46,69,.09],48:[.46,.45,91,.15],49:[.49,.50,75,.11],
+ 64:[.43,.47,0,.06],65:[.45,.53,0,.08],66:[.55,.53,0,.09],76:[.52,.46,0,.08]
 };
+const filmSteam={15:67,29:73,30:68,32:76,52:66};
 const pours={
  64:[0,269,125,255,214,178,248,32],
  65:[1,262,174,265,275,211,305,28],
@@ -203,13 +208,13 @@ function dotTexture(){
 }
 function vapour(c,grain,height,time,amount){
  c.save();c.globalCompositeOperation='screen';
- for(let i=0;i<5;i++){
+ for(let i=0;i<7;i++){
   const phase=time*4.8+i*2.7;
   for(let j=0;j<39;j++){
    const h=j/39,drift=h*(Math.sin(h*6-phase)*11+Math.sin(phase*.55-h*11)*6);
-   const x=(i-2)*19+drift+Math.sin(phase*.4)*3,y=-h*height*(.84+.16*Math.cos(i));
-   const width=10+h*26+Math.sin(phase-h*4)*4;
-   c.globalAlpha=amount*.068*Math.sin(Math.PI*h)*(.64+.36*Math.sin(phase-8*h));
+   const x=(i-3)*15+drift+Math.sin(phase*.4)*3,y=-h*height*(.84+.16*Math.cos(i));
+   const width=12+h*28+Math.sin(phase-h*4)*4;
+   c.globalAlpha=amount*.087*Math.sin(Math.PI*h)*(.64+.36*Math.sin(phase-8*h));
    c.drawImage(grain,x-width*.55,y-width*.62,width,width*1.4)
   }
  }
@@ -234,18 +239,18 @@ function labelBar(c,text,y,opacity){
 }
 async function living(d){
  const [photo,atlas]=await Promise.all([load(d.photo),pours[d.id]?load('sweets'):null]);
- const flow=atlas&&glaze(d.id,atlas),grain=dotTexture();
- const [fx,fy,zoom,travel,heat,light]=cameras[d.id];
+ const [fx,fy,heat,light]=scenes[d.id];
+ const flow=atlas&&glaze(d.id,atlas),grain=heat?dotTexture():null;
  const note=d.layers.map(v=>v[1]).filter(x=>x!==d.name).join(' · ');
  return function paint(c,p,t=p*.4,hero=false){
   const u=soft(p),time=soft(t);
   const s=c.canvas.width/390,H=c.canvas.height/s;
-  const h=hero?H-49:Math.min(260,H-20)+u*Math.min(75,H-334),top=hero?0:(H-h)*.5-9*u;
-  const z=hero?Math.max(1,h/260)*(1+(zoom-1)*u*.65):1+(zoom-1)*u;
+  // Use the same fixed crop as the corresponding CSS fallback.
+  const fit=(hero?Math.max:Math.min)(390/photo.width,H/photo.height);
+  const w=photo.width*fit,h=photo.height*fit;
+  const x=(390-w)*.5,y=(H-h)*.5;
   c.save();c.scale(s,s);c.fillStyle='#160f0c';c.fillRect(0,0,390,H);
-  c.save();c.beginPath();c.rect(0,top,390,h);c.clip();
-  const pos=(len,focus,pan,edge)=>Math.min(0,Math.max(edge-len*z,(edge-len*z)*.5+len*z*(.5-focus+pan)*u));
-  c.translate(pos(390,fx,travel*(time*2-1),390),top+pos(260,fy,0,h));c.scale(z,z);
+  c.save();c.translate(x,y);c.scale(w/390,h/260);
   c.drawImage(photo,0,0,390,260);
   if(flow)flow(c,p,t);
   c.translate(fx*390,fy*260);
@@ -257,7 +262,7 @@ async function living(d){
    }
    c.restore()
   }
-  if(heat&&p>0)vapour(c,grain,heat,time,u*(d.id===40?1.12:.9));
+  if(grain&&p>0)vapour(c,grain,heat,time,u*(d.id===40?1.12:.96));
   if(p>0)glint(c,time,u*light);
   c.restore();
   if(!hero&&p>0){
