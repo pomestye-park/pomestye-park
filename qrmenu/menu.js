@@ -583,12 +583,14 @@ function wire(d,preview){
  events.forEach(([ev,fn])=>window.addEventListener(ev,fn,{passive:true}));
  dispose=()=>{alive=false;stopIntro();events.forEach(([ev,fn])=>window.removeEventListener(ev,fn));cancelAnimationFrame(frame);cancelAnimationFrame(flight);paint=null};
 }
+const stillPhotos=new Set([7,10,12,13,14,16,24,28,31,36,56]);
+const stillSrc=(id,thumb=false)=>'assets/'+(thumb?'thumb-':'')+'photo-'+id+'.webp';
 function row(d,cart=false,waiter=false){
  if(d.id===126)return '<p class="hint extra">'+d.name+' · '+d.mass+' · '+money(d.cost)+'</p>';
  const count=bag[d.id]||0;
  const meta=[measure(d),d.card?names[d.g]:'',d.card&&d.part?d.part:'',d.noDiscount?'Без скидок':'',d.g===12?'Детское меню':d.g===0?'до 14:00':!d.card&&d.part&&s.search&&!cart?d.part:'',!cart?d.note:''].filter(Boolean).join(' · ');
  const name=(waiter?count+' × ':'')+(cart&&d.part&&d.g===8&&d.part!=='Стейки'?d.part+' · ':'')+d.name+'<small>'+meta+(cart?' · '+cost(d,count):'')+'</small>';
- const head=d.photo&&!cart?btn('dish','<span class="thumb"><img loading="lazy" src="'+src['t'+d.id]+'" alt="">'+(isLive(d)?icon('M4 10V4h6 M14 4h6v6 M20 14v6h-6 M10 20H4v-6'):stack)+'</span><span>'+name+'</span>',d.id,'name open'):'<span class="name">'+name+'</span>';
+ const head=d.photo&&!cart?btn('dish','<span class="thumb"><img loading="lazy" src="'+src['t'+d.id]+'" alt="">'+(isLive(d)?icon('M4 10V4h6 M14 4h6v6 M20 14v6h-6 M10 20H4v-6'):stack)+'</span><span>'+name+'</span>',d.id,'name open'):stillPhotos.has(d.id)&&!cart?btn('dish','<span class="thumb"><img loading="lazy" src="'+stillSrc(d.id,true)+'" alt=""></span><span>'+name+'</span>',d.id,'name open'):'<span class="name">'+name+'</span>';
  const ops=waiter?'':cart?'<div class="qty">'+btn('minus','−',d.id,'touch','aria-label="Убрать одну порцию — '+d.name+'"')+'<span>'+count+'</span>'+btn('plus','+',d.id,'touch','aria-label="Добавить порцию — '+d.name+'"')+'</div>':'<div class="price">'+cost(d)+'</div>'+btn(count?'bag':'plus',count?'✓ '+count:'+',d.id,'touch'+(count?' on':''),'aria-label="'+(count?'В выборе — ':'Добавить — ')+d.name+'"');
  return '<div class="line">'+head+ops+'</div>'
 }
@@ -645,7 +647,15 @@ function home(){
  const html='<div class="cats">'+groups.map(i=>btn('cat','<span>'+names[i].replaceAll('/','/<wbr>')+'</span>'+arrow,i)).join('')+'</div>';
  return '<div class="overview">'+slideMarkup()+'<section class="sections"><div class="cap"><h2>Меню</h2></div>'+html+'</section></div>';
 }
+function stillDetail(d){
+ return '<div class="dishTop">'+back('К меню')+'</div>'+
+ '<div class="pic"><img class="fallback" alt="'+d.name+'" src="'+stillSrc(d.id)+'"></div>'+
+ '<div class="solo"><div class="meters"><span>'+(d.part||names[d.g])+'</span></div>'+
+ '<div class="dishSummary"><h2>'+d.name+'</h2><p class="dishFacts"><strong>'+cost(d)+'</strong><span>'+measure(d)+'</span></p></div>'+
+ '<p class="hint">'+(d.note||'')+(d.noDiscount?(d.note?' · ':'')+'Без скидок':'')+'</p></div>';
+}
 function detail(d){
+ if(stillPhotos.has(d.id))return stillDetail(d);
  const alt=d.layers?d.layers.map((v,i)=>i?v[1].toLowerCase():v[1]).join(', '):d.note;
  return '<div class="dishTop">'+back('К меню')+'<button type="button" class="actual" aria-haspopup="dialog">Фото подачи</button><dialog class="serving"><img alt="'+d.name+'"><button type="button">Закрыть</button></dialog><div class="steps">'+btn('prev',arrow,'','before','aria-label="Предыдущее блюдо"')+'<span>'+(special.indexOf(d)+1)+' / '+special.length+'</span>'+btn('next',arrow,'','','aria-label="Следующее блюдо"')+'</div></div>'+
  '<button type="button" class="pic '+(filmIds.includes(d.id)&&d.id!==11?'cinema':'living')+'" aria-label="'+sceneAction(d,false)+'"><img class="fallback" alt="'+d.name+'" src="'+src[d.photo]+'"><canvas hidden role="img" aria-label="'+alt+'"></canvas></button>'+
@@ -655,7 +665,9 @@ function detail(d){
 function render(y=0,preview=false){
  dispose();dispose=()=>{};
  const {num,sum,min}=total(),normal=s.mode==='menu',wait=s.mode==='waiter',dish=s.mode==='dish';
+ const still=dish&&stillPhotos.has(s.id);
  document.body.classList.toggle('viewing',dish);
+ document.body.classList.toggle('viewing-still',still);
  const landing=normal&&!s.search.trim()&&s.group<0&&s.tab===0;
  root.classList.toggle('landing',landing);
  const bagButton=q('.dock .bag');bagButton.classList.toggle('has-choice',num>0);
@@ -685,7 +697,7 @@ function render(y=0,preview=false){
  }
  box.innerHTML=html;foot.innerHTML=action;foot.hidden=!action;
  document.title=(dish?menu[s.id].name:wait?'Для официанта':s.mode==='bag'?'Мой выбор':cardTitles[s.tab])+' — Поместье-Парк';
- window.scrollTo(0,y);if(dish)wire(menu[s.id],preview);else if(landing)startSlider();
+ window.scrollTo(0,y);if(dish&&!still)wire(menu[s.id],preview);else if(landing)startSlider();
 }
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 const stamp=()=>({pp:3,s,depth,y:window.scrollY});
