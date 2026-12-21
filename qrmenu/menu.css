@@ -264,7 +264,7 @@ body:not(.viewing) #pp-flow .content{flex:1;padding-bottom:14px}
 #pp-flow .cats button{min-height:clamp(45px,12.2cqw,55px);border:0;border-top:1px solid var(--edge);font-size:clamp(13px,3.75cqw,16px);gap:3px;letter-spacing:-.016em;padding:4px 0}
 #pp-flow .cats svg{width:14px;height:14px}
 #pp-flow .sections .cats button:last-child{grid-column:span 2}
-#pp-flow .dock{display:grid;grid-template-columns:1fr minmax(128px,1.52fr) 1fr;align-items:center;position:sticky;bottom:0;border:0;border-top:1px solid #e8c99a38;background:#211811f7;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:8px 3.2cqw calc(9px + env(safe-area-inset-bottom));box-shadow:0 -9px 24px #10090524;z-index:3;gap:6px;margin-top:auto}
+#pp-flow .dock{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr)) minmax(88px,1.75fr);align-items:center;position:sticky;bottom:0;border:0;border-top:1px solid #e8c99a38;background:#211811f7;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:8px 3.2cqw calc(9px + env(safe-area-inset-bottom));box-shadow:0 -9px 24px #10090524;z-index:3;gap:6px;margin-top:auto}
 #pp-flow .dock button{display:flex;align-items:center;flex-direction:column;justify-content:center;min-height:48px;color:#dac8b5;gap:3px;font-size:12px}
 #pp-flow .dock button[aria-pressed=true]{color:#ffdcaa}
 #pp-flow .dock button:after{display:none}
@@ -304,7 +304,7 @@ body:not(.viewing) #pp-flow footer:not([hidden]){position:static;background:none
  #pp-flow .sections .cats button{font-size:16px;min-height:54px}
  #pp-flow .sections .cap{margin:0 0 11px}
  #pp-flow .dock{margin:0 -30px;padding:12px 19%}
- #pp-flow .dock .bag{justify-self:center;width:100%;max-width:225px}
+ #pp-flow .dock .bag{justify-self:end;width:100%;max-width:225px}
  #pp-flow .dock button{font-size:14px}
  #pp-flow .dock .bag{font-size:16px}
 }
@@ -416,4 +416,14 @@ body:not(.viewing) #pp-flow footer:not([hidden]){position:static;background:none
 @media(max-height:680px){
  #pp-flow .dishSummary{margin-top:3px;column-gap:8px}
  #pp-flow .solo .hint{line-height:1.2}
+}
+
+#pp-flow .dock button{min-width:0}
+#pp-flow .dock .bag{width:100%;justify-self:end;text-align:center}
+@container(max-width:440px){
+ #pp-flow .dock .bag.has-choice{padding:0 3px;gap:3px}
+ #pp-flow .dock .bag.has-choice small:not(:empty){display:block;font-size:11px}
+}
+@container(max-width:340px){
+ #pp-flow .dock{gap:4px;padding-inline:8px}
 }

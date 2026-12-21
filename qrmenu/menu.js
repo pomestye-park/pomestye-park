@@ -679,7 +679,11 @@ function render(y=0,preview=false){
  field.placeholder=s.tab===2?'Вино, страна или сорт винограда':s.tab===1?'Напиток или ингредиент':'Блюдо или ингредиент';
  field.setAttribute('aria-label',field.placeholder);
  find.hidden=!normal;if(field.value!==s.search)field.value=s.search;
- root.querySelectorAll('.dock button').forEach((a,i)=>a.setAttribute('aria-pressed',String(i===(s.mode==='bag'?1:normal&&s.search?2:0))));
+ root.querySelectorAll('.dock button').forEach(a=>{
+  const {act,id}=a.dataset;
+  const active=act==='bag'?s.mode==='bag':normal&&(act==='search'?!!s.search:!s.search&&(act==='card'?Number(id)===s.tab:s.tab===0));
+  a.setAttribute('aria-pressed',String(active));
+ });
  let html='',action='';
  if(normal){
   html=s.search.trim()||s.group>=0?list():home();
@@ -712,7 +716,7 @@ root.addEventListener('click',e=>{
  const a=e.target.closest('button[data-act]');if(!a)return;
  const id=Number(a.dataset.id),op=a.dataset.act;
  if(op==='home'){visit(initial(),s.mode==='menu'&&!s.search&&s.group<0&&s.tab===0);return}
- if(op==='card'){if(id===s.tab&&s.group<0&&!s.search)return;visit({...initial(),tab:id},s.mode==='menu'&&!!s.tab&&s.group<0&&!s.search);return}
+ if(op==='card'){if(s.mode==='menu'&&id===s.tab&&s.group<0&&!s.search)return;visit({...initial(),tab:id},s.mode==='menu'&&!!s.tab&&s.group<0&&!s.search);return}
  if(op==='search'){
   if(s.mode!=='menu')visit(initial());
   window.scrollTo(0,0);field.focus({preventScroll:true});field.select();return
