@@ -25,25 +25,18 @@ async function film(d){
    end:[121+(j%2?4:-3),ey,ew,eh,id===29&&!i?-.94:(j%2?.044:-.039)]
   }));
  }
- const showcase={
-  29:[[194,54,143,147,-.92],[90,115,67,53,-.11],[283,111,85,68,.10]],
-  52:[[115,23,105,43,.07],[101,73,158,43,-.11],[268,24,128,34,-.03],[285,73,144,42,.12]]
- };
- return function paint(c,p,t=0,hero=false){
+
+ return function paint(c,p,t=0){
   const scale=c.canvas.width/390,H=c.canvas.height/scale;
   const u=smooth(p),lift=smooth(p/.19);
   const F=H;
   const width=390;
   const ph=width*2/3,X=0,top=F-ph,unit=width/1200;
-  const stackHeight=b?F*.89:F*(hero?.65:.79);
+  const stackHeight=b?F*.89:F*.79;
   c.save();c.scale(scale,scale);
   c.fillStyle='#160f0c';c.fillRect(0,0,390,H);
   if(b)c.drawImage(room,0,0,room.width,room.height*.80,0,0,390,Math.max(1,F));
-  function fade(y,dy,from,to){
-   const g=c.createLinearGradient(0,y,0,y+dy);
-   g.addColorStop(0,from);g.addColorStop(1,to);
-   c.fillStyle=g;c.fillRect(0,y,390,dy+.5)
-  }
+
   if(!b){
    c.drawImage(lift?pad:photo,X,top,width,ph);
    if(lift&&lift<1){c.globalAlpha=1-lift;c.drawImage(photo,X,top,width,ph);c.globalAlpha=1}
@@ -58,13 +51,13 @@ async function film(d){
    vapour(c,grain,heat,smooth(t),.84*u);c.restore();
   }
   const poses=rig.map(({start:[x,y,w,h],end},i)=>{
-   const [tx,ty,tw,th,r]=hero&&showcase[id]?showcase[id][i]:end;
+   const [tx,ty,tw,th,r]=end;
    const move=smooth((p-.021*i)/.86),arc=Math.sin(move*Math.PI);
-   const wide=hero&&showcase[id];
-   const targetY=wide?ty*F/319+7:ty*stackHeight/(b?351:id===8?272:281);
-   const size=wide?Math.min(1,F/312):Math.min(1.05,stackHeight/(b?350:273));
-   const widthFactor=wide?size:Math.min(1,size+.19);
-   const cx=hero&&!b&&!wide?195+(i%2?9:-9):tx;
+
+   const targetY=ty*stackHeight/(b?351:id===8?272:281);
+   const size=Math.min(1.05,stackHeight/(b?350:273));
+   const widthFactor=Math.min(1,size+.19);
+   const cx=tx;
    return {x:mix(X+(x+w/2)*unit,cx,move)+arc*(i%2?7:-7),y:mix(top+(y+h/2)*unit,targetY,move)-arc*8,w:mix(w*unit,tw*widthFactor,move),h:mix(h*unit,th*size,move),angle:r*move+arc*(i%2?.052:-.052)}
   });
   const shadow=(x,y,w,h,a)=>{
@@ -80,7 +73,7 @@ async function film(d){
    if(b&&i===0&&p<.55){c.globalAlpha*=1-soft(p/.55);c.drawImage(photo,516,0,22,279,-a.w*.048,-a.h*1.35,a.w*.038,a.h*.985)}
    c.restore()
   }
-  if(!hero&&p>.55){
+  if(p>.55){
    const ymin=0,ymax=H;
    c.save();c.globalAlpha=smooth((p-.55)/.30);
    c.translate(330,(ymin+ymax)*.5);
@@ -90,7 +83,7 @@ async function film(d){
    c.fillStyle=shade;c.fillRect(-1.16,-1.16,2.32,2.32);
    c.restore()
   }
-  if(!hero)for(const [i,a] of poses.entries()){
+  for(const [i,a] of poses.entries()){
    const v=smooth((p-.55-.019*i)/.31);if(!v)continue;
    c.save();c.globalAlpha=v;c.translate(0,Math.max(20,a.y));
    c.lineWidth=.85;c.strokeStyle='#e2bc82';c.fillStyle='#f9d29b';
@@ -224,13 +217,17 @@ function glint(c,time,alpha){
  g.addColorStop(0,'#ffdea5');g.addColorStop(1,'#ffdeb000');c.fillStyle=g;c.fillRect(-43,-43,86,86);c.restore()
 }
 function labelBar(c,text,y,opacity){
- c.save();c.globalAlpha=opacity;c.fillStyle='#edca94';c.textAlign='center';c.textBaseline='middle';
- c.font='500 14px -apple-system,Arial,sans-serif';
+ c.save();c.globalAlpha=opacity;c.fillStyle='#fff9ed';c.textAlign='center';c.textBaseline='middle';
+ c.font='500 15px Arial,sans-serif';
  const lines=[''];
  for(const word of text.split(' ')){
   const i=lines.length-1,trial=(lines[i]+' '+word).trim();
   if(c.measureText(trial).width>350)lines.push(word);else lines[i]=trial
  }
+ const top=y-44-(lines.length-1)*10;
+ const shade=c.createLinearGradient(0,top,0,260);
+ shade.addColorStop(0,'rgba(24,14,6,0)');shade.addColorStop(.63,'rgba(24,14,6,.72)');shade.addColorStop(1,'rgba(24,14,6,.87)');
+ c.fillStyle=shade;c.fillRect(0,top,390,260-top);c.fillStyle='#fffaf1';
  lines.forEach((v,i)=>c.fillText(v,195,y+20*(i-(lines.length-1)/2),352));
  c.restore();
 }
@@ -239,11 +236,11 @@ async function living(d){
  const [fx,fy,heat,light]=scenes[d.id];
  const flow=atlas&&glaze(d.id,atlas),grain=heat?dotTexture():null;
  const note=d.layers.map(v=>v[1]).filter(x=>x!==d.name).join(' · ');
- return function paint(c,p,t=p*.4,hero=false){
+ return function paint(c,p,t=p*.4){
   const u=soft(p),time=soft(t);
   const s=c.canvas.width/390,H=c.canvas.height/s;
   // Use the same fixed crop as the corresponding CSS fallback.
-  const fit=(hero?Math.max:Math.min)(390/photo.width,H/photo.height);
+  const fit=Math.min(390/photo.width,H/photo.height);
   const w=photo.width*fit,h=photo.height*fit;
   const x=(390-w)*.5,y=(H-h)*.5;
   c.save();c.scale(s,s);c.fillStyle='#160f0c';c.fillRect(0,0,390,H);
@@ -262,7 +259,7 @@ async function living(d){
   if(grain&&p>0)vapour(c,grain,heat,time,u*(d.id===40?1.12:.96));
   if(p>0)glint(c,time,u*light);
   c.restore();
-  if(!hero&&p>0){
+  if(p>0){
    const v=soft((p-.25)/.67);
    labelBar(c,note,H-29,v);
   }
@@ -282,7 +279,7 @@ async function tasting(d){
    shade.addColorStop(0,'#12060000');shade.addColorStop(1,'#110500af');
    c.globalAlpha=soft(p*3);c.fillStyle=shade;c.fillRect(0,top,390,260);
    c.strokeStyle='#ffdc9d';c.lineWidth=1.3;c.beginPath();c.arc(cx,cy,39,0,7);c.stroke();
-   labelBar(c,(k+1)+' / 7   ·   '+d.layers[k][1],H-54,soft(p*3))
+   labelBar(c,(k+1)+' / 7   ·   '+d.layers[k][1],H-26,soft(p*3))
   }
   c.restore()
  }
@@ -501,10 +498,10 @@ function frame(){
   if(!state.paint)continue;
   const r=el.getBoundingClientRect(),y=(r.top+r.height*.5)/h;
   const t=Math.max(0,Math.min(1,(.78-y)/.67));
-  const p=Math.min(1,t*2.15,(1-t)*2.15,Math.max(0,scrollY/120));
+  const p=Math.min(1,t*2.95,(1-t)*2.95,Math.max(0,scrollY/100));
   if(Math.abs(state.last-t)<.001&&state.p===p)continue;
   state.last=t;state.p=p;state.canvas.hidden=p<=0;
-  if(p>0)state.paint(state.canvas.getContext('2d'),p,t,true)
+  if(p>0)state.paint(state.canvas.getContext('2d'),p,t)
  }
 }
 function schedule(){if(!tick)tick=requestAnimationFrame(frame)}
@@ -561,7 +558,6 @@ function detail(i){
  const note=[d.ru,desc(d)].filter(Boolean).join(' · ');
  const tags=d.layers&&d.note?[...new Set(d.layers.map(v=>v[1]).filter(x=>x!==d.name&&!clean(d.note).includes(clean(x))&&!clean(d.name).includes(clean(x))))]:[];
  show('<div class="detailHead"><span>'+[names[d.g],d.part].filter(Boolean).join(' · ')+'</span>'+closeBtn+'</div><div class="inside"><div class="pin">'+(pic?photo(d,true):'')+
- (animated?'<div class="timeline">'+button('play',i,icon('M5 4l14 8-14 8z')+'Повторить')+'<input type="range" min="0" max="1000" value="0" aria-label="Ход анимации"></div>':'')+
  '<div class="text"><h2 id="modalName">'+d.name+'</h2>'+
  '<div class="facts">'+measure(d)+(d.noDiscount?' · Без скидок':'')+'</div>'+
  (note?'<p>'+note+'</p>':'')+(tags.length?'<div class="tags">'+tags.map(x=>'<span>'+x+'</span>').join('')+'</div>':'')+
@@ -570,39 +566,97 @@ function detail(i){
  '<footer>'+quantity(i,count)+button('commit',i,'В мой выбор · '+cost(d),'primary')+'</footer>', 'detail'+(pic?' withPic':''));
  if(animated)wireDetail(d)
 }
+const taughtKey='pp-swipe-understood';
+let taught=false;
+try{taught=sessionStorage.getItem(taughtKey)==='1'}catch{}
+function teach(){
+ if(taught)return;
+ taught=true;
+ try{sessionStorage.setItem(taughtKey,'1')}catch{}
+}
+const hand='<span class="swipeHint" aria-hidden="true">'+
+ '<svg viewBox="0 0 42 86"><path class="chevrons" d="m15 12 6-6 6 6m-12 62 6 6 6-6"/>'+
+ '<g class="hand"><circle cx="18" cy="33" r="6" opacity=".48"/>'+
+ '<path d="M15.5 46V33a2.5 2.5 0 0 1 5 0v9-3a2.5 2.5 0 0 1 5 0v4-2a2.5 2.5 0 0 1 5 0v4-1a2.5 2.5 0 0 1 5 0v7q0 5-4 9H18l-10-12c-2-2.6.7-5.3 3.2-3.5l4.3 3.5z"/></g></svg></span>';
 function wireDetail(d){
- const inside=$('.inside'),pin=$('.pin'),range=$('.timeline input'),el=$('dialog .photo');
- let dead=false,anim=0,paint,canvas,progress=0;
+ const inside=$('.inside'),pin=$('.pin'),el=$('dialog .photo'),travel=$('.travel');
+ let dead=false,anim=0,paint,canvas,progress=0,manual=false,drag=null;
  function size(){inside.style.height=pin.offsetHeight+'px'}
  const ro=new ResizeObserver(size);ro.observe(pin);size();
- function draw(t){
-  progress=t;range.value=Math.round(t*1000);
+ const distance=()=>Math.max(1,travel.offsetHeight);
+ function draw(p){
+  progress=p;
   if(!paint)return;
-  const p=Math.min(1,t*2.45,(1-t)*2.45);
   canvas.hidden=p<=0;
-  if(p>0)paint(canvas.getContext('2d'),p,t,false)
+  if(p>0)paint(canvas.getContext('2d'),p,d.id===11?p:p*.59);
  }
- function play(){
-  cancelAnimationFrame(anim);
-  const start=performance.now(),duration=d.id===11?5200:isLive(d)?2800:2350;
+ function dismiss(){
+  if(!manual){
+   manual=true;cancelAnimationFrame(anim);
+   el.querySelector('.swipeHint')?.remove();
+   draw(Math.min(1,Math.max(0,inside.scrollTop/distance())))
+  }
+ }
+ function update(){
+  dismiss();
+  if(inside.scrollTop>3)teach();
+  draw(Math.min(1,Math.max(0,inside.scrollTop/distance())))
+ }
+ // A single short lift suggests the direction without playing the full animation.
+ function hint(){
+  if(taught||manual||dead||limited.matches)return;
+  el.insertAdjacentHTML('beforeend',hand);
+  const start=performance.now()+500;
   function step(now){
-   if(dead)return;
-   const t=Math.min(1,Math.max(0,(now-start)/duration));draw(t);
-   if(t<1)anim=requestAnimationFrame(step)
+   if(dead||manual)return;
+   if(now>=start){
+    const t=Math.min(1,(now-start)/1150);
+    draw((d.id===11?.09:isLive(d)?.38:.23)*Math.sin(t*Math.PI)**2);
+    if(t===1){draw(0);return}
+   }
+   anim=requestAnimationFrame(step);
   }
   anim=requestAnimationFrame(step)
  }
- let manual=false;
- const scrub=t=>{manual=true;cancelAnimationFrame(anim);draw(t)};
- inside.onscroll=()=>scrub(Math.max(0,Math.min(1,inside.scrollTop/Math.max(1,$('.travel').offsetHeight))));
- range.oninput=()=>scrub(range.value/1000);
- $('.timeline button').onclick=play;el.onclick=play;
- stop=()=>{dead=true;cancelAnimationFrame(anim);ro.disconnect();inside.onscroll=null;if(canvas)canvas.width=0};
+ inside.addEventListener('pointerdown',dismiss,{passive:true});
+ inside.addEventListener('wheel',dismiss,{passive:true});
+ inside.onscroll=update;
+ el.tabIndex=0;
+ el.setAttribute('role','group');
+ el.setAttribute('aria-label','Состав блюда. Проведите вверх или вниз либо используйте стрелки на клавиатуре.');
+ el.ondragstart=e=>e.preventDefault();
+ el.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  dismiss();
+  drag={id:e.pointerId,y:e.clientY,top:inside.scrollTop};
+  el.setPointerCapture(e.pointerId)
+ };
+ el.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const delta=drag.y-e.clientY;
+  if(Math.abs(delta)>3)teach();
+  inside.scrollTop=drag.top+delta;
+ };
+ el.onlostpointercapture=el.onpointercancel=el.onpointerup=()=>{drag=null};
+ dialog.onkeydown=e=>{
+  if(e.target.closest('button'))return;
+  const k=e.key,step=distance()/6;
+  if(!['ArrowUp','ArrowDown','Home','End'].includes(k))return;
+  e.preventDefault();dismiss();teach();
+  inside.scrollTop=k==='Home'?0:k==='End'?distance():inside.scrollTop+(k==='ArrowDown'?step:-step)
+ };
+ stop=()=>{
+  dead=true;cancelAnimationFrame(anim);ro.disconnect();inside.onscroll=null;dialog.onkeydown=null;
+  if(canvas)canvas.width=0
+ };
  makeScene(d).then(fn=>{
   if(dead)return;
-  canvas=canvasFor(el);paint=fn;draw(progress);
-  if(!manual&&!limited.matches)play()
- }).catch(()=>{if(!dead){$('.timeline').hidden=true;$('.travel').hidden=true}})
+  canvas=canvasFor(el);paint=fn;draw(progress);hint()
+ }).catch(()=>{
+  if(dead)return;
+  travel.hidden=true;el.removeAttribute('data-scene');el.removeAttribute('tabindex');
+  el.removeAttribute('role');el.removeAttribute('aria-label');dialog.onkeydown=null
+ })
 }
 function reset(i,top=false){
  hits=top;
