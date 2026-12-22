@@ -32,4 +32,52 @@
 <main></main>
 <button id="dock" data-a="bag" hidden></button>
 <dialog aria-labelledby="modalName"></dialog>
+<div style="text-align:center;padding:18px"><button type="button" id="privacyMenu">Настройки cookies</button></div>
+<aside id="qrConsent" hidden aria-label="Настройки cookies">
+<p>С вашего согласия Яндекс Метрика использует cookies для статистики посещений меню.</p>
+<a href="/privacy.html">Политика конфиденциальности</a> · <a href="/consent.html">Согласие на обработку данных</a>
+<div><button id="necessary">Только необходимые</button><button id="acceptStats">Разрешить аналитику</button></div>
+</aside>
+<style>
+#qrConsent{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:white;color:#163849;border-radius:18px 18px 0 0;box-shadow:0 0 28px #10283830;z-index:10;font:14px/1.45 Arial}
+#qrConsent p{margin:0 0 6px}#qrConsent a{color:inherit;font-size:13px}#qrConsent div{display:flex;gap:8px;margin-top:12px}
+#qrConsent button{flex:1;padding:9px;border-radius:22px;border:1px solid #163849;min-height:44px}
+#acceptStats{background:#163849;color:white}
+</style>
+<script>
+(()=>{
+ const id=115284348,key='pomestye-privacy-choice-v1',box=document.getElementById('qrConsent');
+ let started=false;
+ function read(){
+  try{
+   const v=JSON.parse(localStorage.getItem(key)),age=Date.now()-v.savedAt;
+   if(v.version===2&&Number.isFinite(v.savedAt)&&age>=0&&age<7776000000&&['all','required'].includes(v.choice))return v.choice
+  }catch{}
+ }
+ function apply(choice){
+  box.hidden=!!choice;
+  if(choice!=='all'){
+   if(started){window.ym(id,'destruct');location.reload()}
+   return
+  }
+  if(started)return;
+  started=true;
+  const ym=window.ym=window.ym||function(){(ym.a=ym.a||[]).push(arguments)};
+  ym.l=Date.now();
+  const script=document.createElement('script');
+  script.async=true;script.src='https://mc.yandex.ru/metrika/tag.js?id='+id;
+  document.head.append(script);
+  ym(id,'init',{ssr:true,webvisor:false,clickmap:false,trackLinks:false,accurateTrackBounce:true,url:location.origin+'/qrmenu/',referrer:document.referrer?new URL(document.referrer).origin:''})
+ }
+ function choose(choice){
+  try{localStorage.setItem(key,JSON.stringify({version:2,choice,savedAt:Date.now()}))}catch{}
+  apply(choice)
+ }
+ document.getElementById('necessary').onclick=()=>choose('required');
+ document.getElementById('acceptStats').onclick=()=>choose('all');
+ document.getElementById('privacyMenu').onclick=()=>{box.hidden=false;document.getElementById('necessary').focus()};
+ addEventListener('storage',e=>{if(!e.key||e.key===key)apply(read())});
+ apply(read())
+})();
+</script>
 </body></html>
