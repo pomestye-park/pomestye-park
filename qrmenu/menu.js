@@ -364,8 +364,19 @@ function total(){
 const cache=new Map();
 function load(k){
  if(!cache.has(k)){
- // Decode the original bytes separately from any lazy or hidden DOM image.
+ // Reuse the serving photo already loading in the feed. Keep a decoded image for the renderer.
  const pending=(async()=>{
+  const existing=Array.from(document.images).find(el=>el.getAttribute('src')===src[k]);
+  if(existing){
+   existing.loading='eager';
+   try{
+    await existing.decode();
+    if(typeof createImageBitmap==='function'){
+     try{return await createImageBitmap(existing)}catch{}
+    }
+    return existing
+   }catch{}
+  }
   if(typeof createImageBitmap==='function'&&!src[k].startsWith('data:')&&location.protocol!=='file:'){
    try{
     const reply=await fetch(src[k],{cache:'force-cache'});
@@ -404,7 +415,7 @@ function add(d){
  return button('plus',d.id,bag[d.id]?'✓ '+bag[d.id]:plus,'add'+(bag[d.id]?' picked':''),'Добавить в мой выбор — '+d.name+' '+d.mass)
 }
 function photo(d,detail=false){
- return '<span class="photo" '+(motion(d)?'data-scene="'+d.id+'"':'')+'><img '+(detail?'':'loading="lazy" ')+'decoding="async" src="'+stillSrc(d.id)+'" alt="">'+(detail?'':'<i>'+(motion(d)?stack:expand)+'</i>')+'</span>'
+ return '<span class="photo'+(detail?' near':'')+'" '+(motion(d)?'data-scene="'+d.id+'"':'')+'><img '+(detail||d.id===75||d.id===76||(hits&&[32,29].includes(d.id))?'fetchpriority="high" ':'loading="lazy" ')+'decoding="async" src="'+stillSrc(d.id)+'" alt="">'+(detail?'':'<i>'+(motion(d)?stack:expand)+'</i>')+'</span>'
 }
 function dish(d){
  if(d.id===126)return '<p class="extra">'+d.name+' · '+d.mass+' · '+cost(d)+'</p>';
@@ -464,6 +475,7 @@ const observer=new IntersectionObserver(entries=>{
  for(const {target:el,isIntersecting} of entries){
   if(!isIntersecting||!el.isConnected||limited.matches){drop(el);continue}
   if(visible.has(el))continue;
+  if(el.dataset.scene==='32')el.classList.add('near');
   const state={last:-1};visible.set(el,state);
   makeScene(menu[+el.dataset.scene]).then(paint=>{
    if(visible.get(el)!==state)return;

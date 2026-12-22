@@ -136,4 +136,4 @@ footer{border-top:1px solid var(--line);padding-block:14px calc(14px + env(safe-
 @media(max-width:370px){.mast button svg{width:17px}}
 dialog:focus{outline:none}
 #rail{mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent);padding-right:18px}
-.photo[data-scene="32"]{background:#21160f url("assets/dining.webp") left top/100% 125% no-repeat}
+.photo.near[data-scene="32"]{background:#21160f url("assets/dining.webp") left top/100% 125% no-repeat}
