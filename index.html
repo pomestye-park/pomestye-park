@@ -74,7 +74,8 @@
 }
 </script>
 <link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css?v=20261104"><style>.home-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;backdrop-filter:none}.home-actions a,.home-actions a:first-child{min-height:70px;height:70px;border:1px solid #fff8;background:#f3f0e8;color:#193b4b}.header-contacts .header-contact-link{font-size:14px;letter-spacing:.5px}@media(max-width:600px){.home-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;bottom:44px}.home-actions a,.home-actions a:first-child{height:58px;min-height:58px;font-size:9px}.header-contacts .header-contact-link{font-size:12px}}
-.guest-cars{display:flex;align-items:center;gap:6px;height:83px;margin-bottom:13px}.guest-cars img{display:block;width:calc(50% - 3px);height:100%;object-fit:contain}@media(max-width:600px){.guest-cars{height:66px;margin-bottom:10px}}
+.guest-cars{display:flex;align-items:center;justify-content:center;gap:6px;width:min(100%,clamp(150px,30vw,208px));margin:0 auto 8px}
+.guest-cars img{display:block;width:calc(50% - 3px);height:auto;aspect-ratio:280/116;object-fit:contain}
 
 .home-actions a.newyear-action{grid-column:1/-1}
 .home-actions a.newyear-action:focus-visible{outline:2px solid #fffaf0;outline-offset:3px}
@@ -107,10 +108,11 @@ transition:background .3s ease,box-shadow .3s ease,transform .3s ease;
 <style id="guest-access-style">
 .guest-notice .guest-details{grid-template-columns:minmax(0,1fr);margin:16px 0}
 .guest-notice .guest-details .guest-vehicle-info{border-left:0;border-top:0;padding:16px 0 18px}
-.guest-vehicle-info .guest-cars{float:left;width:112px;height:53px;margin:0 18px 5px 0}
+.guest-notice .guest-vehicle-info{text-align:center}
+@media(max-height:600px){.guest-notice .guest-details{margin-block:7px}.guest-notice .guest-eyebrow{margin-top:9px}}
 .guest-notice .guest-vehicle-info h3{font-size:19px;margin:7px 0 9px;line-height:1.35}
 .guest-notice .guest-vehicle-info .guest-phone{font-size:18px;margin-top:8px}
-@media(max-width:600px){.guest-vehicle-info .guest-cars{width:85px;height:39px;margin-right:10px}.guest-notice .guest-vehicle-info h3{font-size:17px}.guest-notice .guest-vehicle-info p{font-size:13px;line-height:1.5}.guest-notice .guest-details .guest-vehicle-info{padding:13px 0}}
+@media(max-width:600px){.guest-notice .guest-vehicle-info h3{font-size:17px}.guest-notice .guest-vehicle-info p{font-size:13px;line-height:1.5}.guest-notice .guest-details .guest-vehicle-info{padding:13px 0}}
 </style>
 <style>
 .home-layout{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:clamp(16px,3dvh,36px);padding:115px 5% calc(48px + env(safe-area-inset-bottom));overflow-y:auto;touch-action:pan-y}
